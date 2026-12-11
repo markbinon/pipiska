@@ -1105,13 +1105,9 @@ async function attempt(ctx, opts) {
     say("[preflight] Unsupported user agent; refusing to run exploit");
     return false;
   }
-  // fw-aware preflight: try hen1404.bin on 14.04 hw, fall back to hen1402_184.bin
+  // Strict firmware-specific payload selection: never use the 14.02 payload on 14.04.
   const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
-  let preflightHen = await fetchBytes(henBin, "preflight");
-  if (is1404 && (!preflightHen || !preflightHen.length)) {
-    say("[preflight] hen1404.bin not found, falling back to hen1402_184.bin on 14.04 hw");
-    preflightHen = await fetchBytes("hen1402_184.bin", "preflight");
-  }
+  const preflightHen = await fetchBytes(henBin, "preflight");
   if (!preflightHen || !preflightHen.length) {
     say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
     return false;
